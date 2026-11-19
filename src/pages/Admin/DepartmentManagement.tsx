@@ -78,7 +78,7 @@ const DepartmentManagement: React.FC = () => {
     isLoading,
     error,
   } = useQuery({
-    queryKey: ["departments"],
+    queryKey: ["departments", "all"],
     queryFn: departmentService.getAllDepartments,
   });
 
@@ -110,11 +110,11 @@ const DepartmentManagement: React.FC = () => {
       await queryClient.cancelQueries({ queryKey: ["departments"] });
 
       const previousDepartments =
-        queryClient.getQueryData<Department[]>(["departments"]);
+        queryClient.getQueryData<Department[]>(["departments", "all"]);
       const previousActiveDepartments =
         queryClient.getQueryData<Department[]>(["departments", "active"]);
 
-      queryClient.setQueryData<Department[]>(["departments"], (current) =>
+      queryClient.setQueryData<Department[]>(["departments", "all"], (current) =>
         current?.map((dept) =>
           dept._id === id ? { ...dept, isActive: false } : dept,
         ),
@@ -128,7 +128,7 @@ const DepartmentManagement: React.FC = () => {
     },
     onError: (_error, _id, context) => {
       if (context?.previousDepartments) {
-        queryClient.setQueryData(["departments"], context.previousDepartments);
+        queryClient.setQueryData(["departments", "all"], context.previousDepartments);
       }
       if (context?.previousActiveDepartments) {
         queryClient.setQueryData(
@@ -441,7 +441,7 @@ const DepartmentManagement: React.FC = () => {
         }
       />
 
-      {error ? (
+      {error && !departments ? (
         <Alert variant="danger">Failed to load departments</Alert>
       ) : (
         <DataTable

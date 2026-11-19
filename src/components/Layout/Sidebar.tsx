@@ -128,9 +128,9 @@ const Sidebar: React.FC<SidebarProps> = ({ collapsed, onToggle }) => {
         collapsed={collapsed}
         className="fixed inset-y-0 left-0 z-40 hidden overflow-hidden lg:flex"
       >
-        <SidebarHeader className="flex items-center gap-3 border-b border-on-nav/20">
+        <SidebarHeader className="flex items-center gap-3 border-b border-on-nav/20 whitespace-normal">
           <Logo className="h-8 w-auto shrink-0" decorative />
-          <span className="group-data-[collapsed=true]/sidebar:sr-only">
+          <span className="min-w-0 text-lg leading-tight group-data-[collapsed=true]/sidebar:sr-only">
             Odessa Separator
           </span>
         </SidebarHeader>

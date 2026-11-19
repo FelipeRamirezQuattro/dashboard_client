@@ -41,7 +41,8 @@ api.interceptors.response.use(
     };
 
     // If error is 401 and we haven't retried yet
-    if (error.response?.status === 401 && !originalRequest._retry) {
+    const isAuthCall = /\/auth\/(login|refresh|logout)/.test(originalRequest.url ?? "");
+    if (error.response?.status === 401 && !originalRequest._retry && !isAuthCall) {
       originalRequest._retry = true;
 
       try {

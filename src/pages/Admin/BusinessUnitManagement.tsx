@@ -68,7 +68,7 @@ const BusinessUnitManagement: React.FC = () => {
     isLoading,
     error,
   } = useQuery({
-    queryKey: ["businessUnits"],
+    queryKey: ["businessUnits", "all"],
     queryFn: businessUnitService.getAllBusinessUnits,
   });
 
@@ -95,11 +95,11 @@ const BusinessUnitManagement: React.FC = () => {
       await queryClient.cancelQueries({ queryKey: ["businessUnits"] });
 
       const previousBusinessUnits =
-        queryClient.getQueryData<BusinessUnit[]>(["businessUnits"]);
+        queryClient.getQueryData<BusinessUnit[]>(["businessUnits", "all"]);
       const previousActiveBusinessUnits =
         queryClient.getQueryData<BusinessUnit[]>(["businessUnits", "active"]);
 
-      queryClient.setQueryData<BusinessUnit[]>(["businessUnits"], (current) =>
+      queryClient.setQueryData<BusinessUnit[]>(["businessUnits", "all"], (current) =>
         current?.map((bu) =>
           bu._id === id ? { ...bu, isActive: false } : bu,
         ),
@@ -114,7 +114,7 @@ const BusinessUnitManagement: React.FC = () => {
     onError: (_error, _id, context) => {
       if (context?.previousBusinessUnits) {
         queryClient.setQueryData(
-          ["businessUnits"],
+          ["businessUnits", "all"],
           context.previousBusinessUnits,
         );
       }
@@ -370,7 +370,7 @@ const BusinessUnitManagement: React.FC = () => {
         }
       />
 
-      {error ? (
+      {error && !businessUnits ? (
         <Alert variant="danger">Failed to load business units</Alert>
       ) : (
         <DataTable

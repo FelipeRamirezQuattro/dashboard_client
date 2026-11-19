@@ -184,7 +184,7 @@ const TopBar: React.FC<TopBarProps> = ({ sidebarCollapsed = false }) => {
             autoCorrect="off"
             autoCapitalize="off"
             spellCheck={false}
-            className="pr-10"
+            className="pr-10 [&::-webkit-search-cancel-button]:appearance-none"
           />
           {searchQuery && (
             <Button
