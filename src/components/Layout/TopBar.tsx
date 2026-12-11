@@ -17,7 +17,6 @@ import {
   Building2,
   FolderTree,
   LayoutDashboard,
-  LogOut,
   Search,
   ShieldCheck,
   X,
@@ -48,17 +47,12 @@ interface TopBarProps {
 }
 
 const TopBar: React.FC<TopBarProps> = ({ sidebarCollapsed = false }) => {
-  const { user, logout } = useAuth();
+  const { user } = useAuth();
   const navigate = useNavigate();
   const [searchQuery, setSearchQuery] = useState("");
   const [isSearchFocused, setIsSearchFocused] = useState(false);
   const [isMobileNavOpen, setIsMobileNavOpen] = useState(false);
   const searchRef = useRef<HTMLDivElement>(null);
-
-  const handleLogout = async () => {
-    await logout();
-    navigate("/login");
-  };
 
   const fullName = user ? `${user.firstName} ${user.lastName}` : "User";
 
@@ -272,10 +266,6 @@ const TopBar: React.FC<TopBarProps> = ({ sidebarCollapsed = false }) => {
                 </Link>
               </DropdownMenuItem>
             )}
-            <DropdownMenuItem destructive onSelect={handleLogout}>
-              <LogOut size={16} aria-hidden="true" />
-              Logout
-            </DropdownMenuItem>
           </DropdownMenuContent>
         </DropdownMenu>
       </div>

@@ -4,9 +4,15 @@
     <meta charset="UTF-8" />
     <link rel="icon" type="image/svg+xml" href="/vite.svg" />
     <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <script>
+      try {
+        var m = localStorage.getItem("theme-mode");
+        if (m === "light" || m === "dark") document.documentElement.classList.add(m);
+      } catch (e) {}
+    </script>
     <title>Odessa Separator Dashboard</title>
   </head>
-  <body class="bg-bg text-text font-sans">
+  <body class="bg-bg font-sans text-text antialiased">
     <div id="root"></div>
     <script type="module" src="/src/main.tsx"></script>
   </body>

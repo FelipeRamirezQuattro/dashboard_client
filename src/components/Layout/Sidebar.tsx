@@ -24,7 +24,9 @@ import {
   LayoutDashboard,
   ShieldCheck,
 } from "lucide-react";
+import { useNavigate } from "react-router-dom";
 import { useAuth } from "../../hooks/useAuth";
+import SidebarAccountNav from "./SidebarAccountNav";
 import { useQuery } from "@tanstack/react-query";
 import { businessUnitService } from "../../services/businessUnit.service";
 import { getApps } from "../../services/apps.service";
@@ -88,7 +90,12 @@ const NavItem: React.FC<{
 );
 
 const Sidebar: React.FC<SidebarProps> = ({ collapsed, onToggle }) => {
-  const { user } = useAuth();
+  const { user, logout } = useAuth();
+  const navigate = useNavigate();
+  const handleLogout = async () => {
+    await logout();
+    navigate("/login");
+  };
   const location = useLocation();
   const isAdmin = user?.role === "admin" || user?.role === "superadmin";
 
@@ -206,6 +213,7 @@ const Sidebar: React.FC<SidebarProps> = ({ collapsed, onToggle }) => {
               </div>
             </div>
           </CollapsedTip>
+          <SidebarAccountNav onLogout={handleLogout} />
           <CollapsedTip collapsed={collapsed} label="Expand sidebar">
             <SidebarToggle
               collapsed={collapsed}

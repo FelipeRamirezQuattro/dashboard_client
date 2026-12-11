@@ -24,7 +24,6 @@ import {
   Layers,
   LayoutDashboard,
   LayoutGrid,
-  LogOut,
   Menu,
   MoreHorizontal,
   ShieldCheck,
@@ -32,6 +31,7 @@ import {
   type LucideIcon,
 } from "lucide-react";
 import { useAuth } from "../../hooks/useAuth";
+import SidebarAccountNav from "./SidebarAccountNav";
 import { AppCategory } from "../../types/app.types";
 
 interface MobileNavProps {
@@ -170,14 +170,7 @@ const MobileNav: React.FC<MobileNavProps> = ({
           <Badge variant="success">Operational</Badge>
         </div>
 
-        <Button
-          variant="outline"
-          onClick={handleLogout}
-          className="border-on-nav/40 bg-transparent text-on-nav hover:bg-on-nav/10"
-        >
-          <LogOut size={18} aria-hidden="true" />
-          Sign Out
-        </Button>
+        <SidebarAccountNav onLogout={handleLogout} />
       </SidebarDrawerContent>
     </SidebarDrawer>
   );
