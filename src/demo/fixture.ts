@@ -6,7 +6,7 @@
 
 export type SourceApp = "Designer" | "Chem Tracker" | "Pump Tracker" | "Clamp Tracker";
 
-export type BusinessSystem = "LillyWorks" | "QuickBooks Online";
+export type BusinessSystem = "LillyWorks";
 
 export type EventType =
   | "design proposal"
@@ -17,8 +17,7 @@ export type EventType =
   | "pull"
   | "pump teardown"
   | "repair cost"
-  | "sales order"
-  | "invoice";
+  | "sales order";
 
 export type EquipmentClass = "downhole tool" | "chemical treatment" | "rod pump" | "ESP clamp";
 
@@ -103,9 +102,8 @@ export interface DesignItem {
 }
 
 /**
- * One design version with the LillyWorks order and QuickBooks Online invoice it
- * produced. Order lines, totals and the invoice amount are computed from the OSI
- * items and catalog prices, so they always match.
+ * One design version with the LillyWorks order it produced. Order lines and
+ * totals are computed from the OSI items and catalog prices, so they always match.
  */
 export interface Design {
   version: number;
@@ -114,7 +112,6 @@ export interface Design {
   /** Top to bottom. */
   items: DesignItem[];
   order: { number: string; date: string; po: string };
-  invoice: { number: string; date: string; status: "Paid" | "Open" };
 }
 
 export interface Well {
@@ -491,7 +488,6 @@ const DESIGNS: Record<string, Design[]> = {
         osi("sc-350", 1, 7885, 7895),
       ],
       order: { number: "SO-10418", date: "2024-01-09", po: "PO-QF-2207" },
-      invoice: { number: "INV-20311", date: "2024-01-12", status: "Paid" },
     },
     {
       version: 2,
@@ -509,7 +505,6 @@ const DESIGNS: Record<string, Design[]> = {
         osi("bp-278", 1, 7604, 7605),
       ],
       order: { number: "SO-10877", date: "2024-05-28", po: "PO-QF-2391" },
-      invoice: { number: "INV-20764", date: "2024-06-07", status: "Paid" },
     },
     {
       version: 3,
@@ -528,7 +523,6 @@ const DESIGNS: Record<string, Design[]> = {
         osi("bp-278", 1, 7604, 7605),
       ],
       order: { number: "SO-12604", date: "2026-03-20", po: "PO-QF-3188" },
-      invoice: { number: "INV-22517", date: "2026-03-23", status: "Open" },
     },
   ],
   "saltbush-flat-7-1": [
@@ -546,7 +540,6 @@ const DESIGNS: Record<string, Design[]> = {
         osi("bp-278", 1, 6519, 6520),
       ],
       order: { number: "SO-11962", date: "2025-08-06", po: "PO-QF-2904" },
-      invoice: { number: "INV-21848", date: "2025-08-20", status: "Paid" },
     },
   ],
   "copper-wren-22-3h": [
@@ -562,7 +555,6 @@ const DESIGNS: Record<string, Design[]> = {
         operator("OP-ESP-M45", "ESP motor", "New", 1, 8406, 8435),
       ],
       order: { number: "SO-12233", date: "2025-10-30", po: "PO-QF-3019" },
-      invoice: { number: "INV-22140", date: "2025-11-06", status: "Paid" },
     },
   ],
 };

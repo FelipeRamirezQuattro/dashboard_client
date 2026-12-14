@@ -137,7 +137,7 @@ const runNext = (well: Well): Answer => {
   return { lines, sources, note: APPROVAL };
 };
 
-const PLANNED = "The sales connection to LillyWorks and QuickBooks Online is planned, and this is sample data.";
+const PLANNED = "The sales connection to LillyWorks is planned, and this is sample data.";
 
 const whatSold = (well: Well): Answer => {
   const sales = [...salesOf(well)].reverse();
@@ -177,7 +177,7 @@ export const ENTRIES: Entry[] = [
   },
   {
     question: "What have we sold to this well?",
-    match: /\b(sold|sales|orders|invoices|invoiced)\b|\bdid we sell\b/i,
+    match: /\b(sold|sales|orders)\b|\bdid we sell\b/i,
     answer: whatSold,
   },
 ];

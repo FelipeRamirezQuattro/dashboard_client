@@ -120,7 +120,6 @@ export const medianDaysByClass = (wells: Well[]) =>
 export const appLink = (source: SourceApp | BusinessSystem): string | undefined =>
   ({
     LillyWorks: undefined,
-    "QuickBooks Online": undefined,
     Designer: APP_LINKS.designer,
     "Chem Tracker": APP_LINKS.chemTracker,
     "Pump Tracker": APP_LINKS.pumpTracker,
@@ -164,12 +163,11 @@ export const salesFigures = (well: Well) => {
   return { lifetime, orders: sales.length, runDays: days, perRunDay: days ? Math.round((lifetime / days) * 100) / 100 : undefined };
 };
 
-/** The well's timeline plus one event per sales order and invoice. */
+/** The well's timeline plus one event per sales order. */
 export const timelineOf = (well: Well): TimelineEvent[] => [
   ...well.timeline,
   ...(well.designs ?? []).flatMap((d): TimelineEvent[] => [
     { date: d.order.date, type: "sales order", title: `Sales order ${d.order.number}`, source: "LillyWorks", detail: `${formatMoney(orderTotal(d))} for design v${d.version}, ${d.order.po}.` },
-    { date: d.invoice.date, type: "invoice", title: `Invoice ${d.invoice.number}`, source: "QuickBooks Online", detail: `${formatMoney(orderTotal(d))}, ${d.invoice.status.toLowerCase()}.` },
   ]),
 ];
 

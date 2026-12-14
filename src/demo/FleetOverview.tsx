@@ -25,18 +25,18 @@ const SYSTEMS = [
   ["Pump Tracker", "Sync built"],
   ["Clamp Tracker", "Sync built"],
   ["LillyWorks", "Planned"],
-  ["QuickBooks Online", "Planned"],
 ] as const;
 
 export const ConnectedSystems: React.FC = () => (
   <section aria-labelledby="systems-heading" className="flex flex-col gap-3">
     <h2 id="systems-heading" className="text-xl font-semibold">Connected systems</h2>
-    <ul className="grid gap-3 grid-cols-2 sm:grid-cols-3 lg:grid-cols-6">
+    <ul className="grid gap-3 grid-cols-2 sm:grid-cols-3 lg:grid-cols-5">
       {SYSTEMS.map(([name, status]) => (
         <li key={name}>
           <Card className="h-full">
             <CardContent className="flex h-full flex-col justify-between gap-2 pt-4">
               <span className="font-semibold">{name}</span>
+              {name === "LillyWorks" && <span className="text-sm text-text-muted">Source of record for sales orders</span>}
               <Badge variant={status === "Sync built" ? "success" : "neutral"} className="self-start">{status}</Badge>
             </CardContent>
           </Card>

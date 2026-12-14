@@ -20,7 +20,6 @@ import {
 import {
   Activity,
   ArrowUpFromLine,
-  FileText,
   ShoppingCart,
   DraftingCompass,
   FlaskConical,
@@ -62,7 +61,6 @@ const EVENT_ICONS: Record<EventType, LucideIcon> = {
   "pump teardown": Microscope,
   "repair cost": Receipt,
   "sales order": ShoppingCart,
-  invoice: FileText,
 };
 
 const EQUIPMENT: { key: EquipmentClass; title: string }[] = [

@@ -32,7 +32,6 @@ export const FullCircle: React.FC<{ well: Well }> = ({ well }) => {
   const steps = [
     { title: "Quoted", date: design.date, reference: `Design v${design.version}`, source: "Designer" },
     { title: "Sold", date: design.order.date, reference: `${design.order.number}, ${formatMoney(total)}`, source: "LillyWorks" },
-    { title: "Invoiced", date: design.invoice.date, reference: `${design.invoice.number}, ${design.invoice.status}`, source: "QuickBooks Online" },
     { title: "Installed", date: run?.installed, reference: run?.description ?? "Not installed yet", source: "Pump Tracker" },
     {
       title: "Performed",
@@ -51,7 +50,7 @@ export const FullCircle: React.FC<{ well: Well }> = ({ well }) => {
   return (
     <section aria-labelledby="circle-heading" className="flex flex-col gap-3">
       <h2 id="circle-heading" className="text-xl font-semibold">The full circle</h2>
-      <ol className="grid gap-2 sm:grid-cols-3 lg:grid-cols-6">
+      <ol className="grid gap-2 sm:grid-cols-3 lg:grid-cols-5">
         {steps.map((step, i) => (
           <li key={step.title} className="flex flex-col gap-1 rounded-card border border-border border-t-4 border-t-accent bg-surface p-3">
             <span className="font-semibold">{`${i + 1}. ${step.title}`}</span>
@@ -149,8 +148,6 @@ export const SalesHistory: React.FC<{ well: Well }> = ({ well }) => {
                   <TableHead>Order number</TableHead>
                   <TableHead>Design</TableHead>
                   <TableHead className="text-right">Total</TableHead>
-                  <TableHead>Invoice</TableHead>
-                  <TableHead>Invoice status</TableHead>
                   <TableHead>Source</TableHead>
                 </TableRow>
               </TableHeader>
@@ -175,21 +172,16 @@ export const SalesHistory: React.FC<{ well: Well }> = ({ well }) => {
                         </TableCell>
                         <TableCell>{`v${design.version}`}</TableCell>
                         <TableCell className="text-right tabular-nums">{formatMoney(total)}</TableCell>
-                        <TableCell>{design.invoice.number}</TableCell>
-                        <TableCell>
-                          <Badge variant={design.invoice.status === "Paid" ? "success" : "warning"}>{design.invoice.status}</Badge>
-                        </TableCell>
                         <TableCell>
                           <span className="flex flex-wrap gap-1">
                             <Badge variant="neutral">LillyWorks</Badge>
-                            <Badge variant="neutral">QuickBooks Online</Badge>
                           </span>
                         </TableCell>
                       </TableRow>
                       {expanded && (
                         <TableRow>
-                          <TableCell colSpan={7} className="bg-surface-muted">
-                            <p className="mb-2 text-sm text-text-muted">{`${design.order.po} · invoiced ${formatDate(design.invoice.date)} for ${formatMoney(total)}`}</p>
+                          <TableCell colSpan={5} className="bg-surface-muted">
+                            <p className="mb-2 text-sm text-text-muted">{design.order.po}</p>
                             <table className="w-full text-sm">
                               <caption className="sr-only">Lines of order {design.order.number}</caption>
                               <thead>
