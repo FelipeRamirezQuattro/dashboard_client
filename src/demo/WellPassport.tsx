@@ -1,7 +1,8 @@
-import React, { useEffect } from "react";
+import React, { useEffect, useState } from "react";
 import { Link, useParams } from "react-router-dom";
 import {
   Badge,
+  Button,
   Card,
   CardContent,
   CardHeader,
@@ -24,6 +25,7 @@ import {
   DraftingCompass,
   FlaskConical,
   Link2,
+  MessageSquare,
   Microscope,
   Receipt,
   Wrench,
@@ -47,6 +49,8 @@ import ProductionChart from "./ProductionChart";
 import WellMap from "./WellMap";
 import DesignsSection from "./DesignsSection";
 import { FullCircle, SalesHistory } from "./SalesSections";
+import AskPanel from "./AskPanel";
+import type { SectionId } from "./assistant";
 
 const EVENT_ICONS: Record<EventType, LucideIcon> = {
   "design proposal": DraftingCompass,
@@ -79,6 +83,11 @@ const Section: React.FC<{ title: string; children: React.ReactNode }> = ({ title
   </Card>
 );
 
+/** A section the "Ask this well" sources can scroll to. */
+const Anchor: React.FC<{ id: SectionId; children: React.ReactNode }> = ({ id, children }) => (
+  <div id={id} className="scroll-mt-4 rounded-card">{children}</div>
+);
+
 const NoData: React.FC<{ text: string }> = ({ text }) => <p className="text-sm text-text-muted">{text}</p>;
 
 /** Renders nothing until the app has a base URL in APP_LINKS. */
@@ -92,10 +101,16 @@ const OpenInApp: React.FC<{ source: SourceApp | BusinessSystem }> = ({ source })
   );
 };
 
-const IdentityHeader: React.FC<{ well: Well }> = ({ well }) => (
-  <header className="grid gap-4 lg:grid-cols-[minmax(0,1fr)_16rem]">
+const IdentityHeader: React.FC<{ well: Well; onAsk: () => void }> = ({ well, onAsk }) => (
+  <header className="grid grid-cols-[minmax(0,1fr)] gap-4 lg:grid-cols-[minmax(0,1fr)_16rem]">
     <div className="flex min-w-0 flex-col gap-3">
-    <h1 className="text-3xl font-semibold">{well.name}</h1>
+    <div className="flex flex-wrap items-center gap-3">
+      <h1 className="text-3xl font-semibold">{well.name}</h1>
+      <Button id="ask-button" onClick={onAsk}>
+        <MessageSquare className="size-4" aria-hidden="true" />
+        Ask this well
+      </Button>
+    </div>
     <dl className="grid grid-cols-2 gap-3 sm:grid-cols-3">
       {[
         ["Client", well.client],
@@ -340,6 +355,7 @@ const CrossDivisionLead: React.FC<{ well: Well }> = ({ well }) => {
 const WellPassport: React.FC = () => {
   const { id } = useParams();
   const well = wells.find((w) => w.id === id);
+  const [asking, setAsking] = useState(false);
 
   useEffect(() => {
     window.scrollTo(0, 0);
@@ -356,7 +372,7 @@ const WellPassport: React.FC = () => {
   return (
     <div className="flex flex-col gap-6">
       <Link to="/demo" className="self-start text-sm text-link underline">Back to well search</Link>
-      <IdentityHeader well={well} />
+      <IdentityHeader well={well} onAsk={() => setAsking(true)} />
       <FullCircle well={well} />
       <Section title="Production">
         {well.production ? (
@@ -366,13 +382,22 @@ const WellPassport: React.FC = () => {
         )}
       </Section>
       <Timeline well={well} />
-      <CurrentRuns well={well} />
-      <RunLifeSection well={well} />
-      <Chemistry well={well} />
-      <LastTeardown well={well} />
+      <Anchor id="well-runs"><CurrentRuns well={well} /></Anchor>
+      <Anchor id="well-run-life"><RunLifeSection well={well} /></Anchor>
+      <Anchor id="well-chemistry"><Chemistry well={well} /></Anchor>
+      <Anchor id="well-teardown"><LastTeardown well={well} /></Anchor>
       <CrossDivisionLead well={well} />
-      <DesignsSection key={`designs-${well.id}`} well={well} />
-      <SalesHistory key={`sales-${well.id}`} well={well} />
+      <Anchor id="well-designs"><DesignsSection key={`designs-${well.id}`} well={well} /></Anchor>
+      <Anchor id="well-sales"><SalesHistory key={`sales-${well.id}`} well={well} /></Anchor>
+      <AskPanel
+        key={well.id}
+        well={well}
+        open={asking}
+        onClose={() => {
+          setAsking(false);
+          document.getElementById("ask-button")?.focus({ preventScroll: true });
+        }}
+      />
     </div>
   );
 };
