@@ -107,7 +107,7 @@ const WellMap: React.FC<{ wells: Well[]; highlight?: string; height?: number }> 
                 marker
               ) : (
                 <Link
-                  to={`/demo/wells/${w.id}`}
+                  to={`/well-manager/wells/${w.id}`}
                   aria-label={`${w.name}, ${MAP_STATUS_LABEL[status]}`}
                   onPointerEnter={() => setHover(w)}
                   onPointerLeave={() => setHover(null)}

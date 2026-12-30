@@ -22,6 +22,7 @@ import {
   FileText,
   Home,
   LayoutDashboard,
+  MapPinned,
   ShieldCheck,
 } from "lucide-react";
 import { useNavigate } from "react-router-dom";
@@ -51,6 +52,9 @@ const CollapsedTip: React.FC<{
     {collapsed && <TooltipContent side="right">{label}</TooltipContent>}
   </Tooltip>
 );
+
+// Same flag as the route in App.tsx.
+const WELL_MANAGER_ENABLED = import.meta.env.VITE_ENABLE_WELL_MANAGER === "true";
 
 const NavItem: React.FC<{
   to: string;
@@ -124,6 +128,7 @@ const Sidebar: React.FC<SidebarProps> = ({ collapsed, onToggle }) => {
 
   const isDashboardActive = location.pathname === "/dashboard";
   const isWorkflowBrainActive = location.pathname.startsWith("/workflow-brain");
+  const isWellManagerActive = location.pathname.startsWith("/well-manager");
   const isFileBankActive = location.pathname.startsWith("/file-bank");
   const isAdminActive = location.pathname.startsWith("/admin");
 
@@ -161,6 +166,15 @@ const Sidebar: React.FC<SidebarProps> = ({ collapsed, onToggle }) => {
             label="Workflow Brain"
             icon={<Brain size={18} />}
           />
+          {WELL_MANAGER_ENABLED && (
+            <NavItem
+              to="/well-manager"
+              active={isWellManagerActive}
+              collapsed={collapsed}
+              label="Well Manager"
+              icon={<MapPinned size={18} />}
+            />
+          )}
           {isAdmin && (
             <NavItem
               to="/file-bank"

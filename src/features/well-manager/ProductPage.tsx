@@ -28,7 +28,7 @@ const ProductPage: React.FC = () => {
   if (!product) {
     return (
       <EmptyState title="Product not found" description="This product is not in the sample data.">
-        <Link to="/demo" className="text-link underline">Back to well search</Link>
+        <Link to="/well-manager" className="text-link underline">Back to well search</Link>
       </EmptyState>
     );
   }
@@ -37,7 +37,7 @@ const ProductPage: React.FC = () => {
 
   return (
     <div className="flex flex-col gap-6">
-      <Link to="/demo" className="self-start text-sm text-link underline">Back to well search</Link>
+      <Link to="/well-manager" className="self-start text-sm text-link underline">Back to well search</Link>
       <header>
         <h1 className="text-3xl font-semibold">{product.name}</h1>
         <p className="text-text-muted">{product.partNumber}</p>
@@ -83,7 +83,7 @@ const ProductPage: React.FC = () => {
               <TableBody>
                 {stats.uses.map(({ well, design, quantity }) => (
                   <TableRow key={`${well.id}-${design.version}`}>
-                    <TableCell><Link to={`/demo/wells/${well.id}`} className="text-link underline">{well.name}</Link></TableCell>
+                    <TableCell><Link to={`/well-manager/wells/${well.id}`} className="text-link underline">{well.name}</Link></TableCell>
                     <TableCell>{`v${design.version}, ${design.title}`}</TableCell>
                     <TableCell>{formatDate(design.date)}</TableCell>
                     <TableCell className="text-right tabular-nums">{quantity}</TableCell>

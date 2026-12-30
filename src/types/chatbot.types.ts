@@ -7,6 +7,37 @@ export interface ChatMessage {
   timestamp: Date;
   isSpoken?: boolean; // Track if message was delivered via voice
   citations?: Citation[];
+  /** Records a page-scripted answer used; selecting one takes the user to it on the page. */
+  pageSources?: PageAssistantSource[];
+}
+
+export interface PageAssistantSource {
+  label: string;
+  onSelect: () => void;
+}
+
+export interface PageAssistantReply {
+  /** One line per sentence, revealed one at a time. */
+  lines: string[];
+  sources: PageAssistantSource[];
+}
+
+/**
+ * A page's own skills inside the OSI Assistant: suggested questions and scripted answers
+ * built from the records on that page. No model is called for these.
+ */
+export interface PageAssistant {
+  id: string;
+  title: string;
+  /** Shown above the suggestions, for example that the answers are scripted. */
+  note?: string;
+  /** Shown while the scripted answer is being prepared. */
+  readingLabel: string;
+  suggestions: string[];
+  /** Sent with questions that go to the normal assistant, so the server can use the page. */
+  context?: Record<string, unknown>;
+  /** Null when the page has no scripted answer; the normal assistant then answers. */
+  answer: (question: string) => PageAssistantReply | null;
 }
 
 export interface ChatResponse {

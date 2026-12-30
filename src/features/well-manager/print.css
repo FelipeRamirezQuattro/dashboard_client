@@ -1,5 +1,5 @@
 /* The printed well overview. Fixed light colors: dark mode must not reach paper. */
-.wp-print {
+.wm-print {
   display: none;
 }
 
@@ -9,8 +9,8 @@
 }
 
 @media print {
-  html:has(.wp-print),
-  body:has(> .wp-print) {
+  html:has(.wm-print),
+  body:has(> .wm-print) {
     margin: 0 !important;
     padding: 0 !important;
     min-height: 0 !important;
@@ -20,11 +20,11 @@
   }
 
   /* Page, navigation, search, panel, buttons and toasts all stay off paper. */
-  body:has(> .wp-print) > :not(.wp-print) {
+  body:has(> .wm-print) > :not(.wm-print) {
     display: none !important;
   }
 
-  .wp-print {
+  .wm-print {
     display: block;
     width: 7.5in;
     color: #000;
@@ -35,114 +35,114 @@
   }
 
   /* A little under the 10in printable height, so rounding never adds a page. */
-  .wp-page {
+  .wm-page {
     display: flex;
     flex-direction: column;
     gap: 10px;
     height: 9.9in;
   }
 
-  .wp-page + .wp-page {
+  .wm-page + .wm-page {
     break-before: page;
   }
 
-  .wp-print h1,
-  .wp-print h2 {
+  .wm-print h1,
+  .wm-print h2 {
     margin: 0;
     color: #000;
     break-after: avoid;
   }
 
-  .wp-print h1 {
+  .wm-print h1 {
     font-size: 22px;
     font-weight: 700;
   }
 
-  .wp-print h2 {
+  .wm-print h2 {
     margin-bottom: 4px;
     font-size: 13px;
     font-weight: 700;
   }
 
-  .wp-print p {
+  .wm-print p {
     margin: 2px 0;
   }
 
-  .wp-block,
-  .wp-print tr,
-  .wp-print svg {
+  .wm-block,
+  .wm-print tr,
+  .wm-print svg {
     break-inside: avoid;
   }
 
-  .wp-print header {
+  .wm-print header {
     border-bottom: 2px solid #000;
     padding-bottom: 6px;
   }
 
-  .wp-print dl {
+  .wm-print dl {
     display: flex;
     flex-wrap: wrap;
     gap: 4px 24px;
     margin: 4px 0;
   }
 
-  .wp-print dt,
-  .wp-caption,
-  .wp-figures span {
+  .wm-print dt,
+  .wm-caption,
+  .wm-figures span {
     color: #444;
     font-size: 10px;
   }
 
-  .wp-print dd {
+  .wm-print dd {
     margin: 0;
     font-weight: 700;
   }
 
-  .wp-figures {
+  .wm-figures {
     display: grid;
     grid-template-columns: repeat(4, 1fr);
     gap: 8px;
   }
 
-  .wp-figures > div {
+  .wm-figures > div {
     display: flex;
     flex-direction: column;
     border: 1px solid #777;
     padding: 6px 8px;
   }
 
-  .wp-figures strong {
+  .wm-figures strong {
     font-size: 18px;
   }
 
-  .wp-print table {
+  .wm-print table {
     width: 100%;
     border-collapse: collapse;
   }
 
-  .wp-print th,
-  .wp-print td {
+  .wm-print th,
+  .wm-print td {
     border-bottom: 1px solid #ccc;
     padding: 2px 6px 2px 0;
     text-align: left;
     vertical-align: top;
   }
 
-  .wp-print th {
+  .wm-print th {
     border-bottom-color: #000;
   }
 
-  .wp-print .wp-num {
+  .wm-print .wm-num {
     text-align: right;
     font-variant-numeric: tabular-nums;
   }
 
-  .wp-print svg text {
+  .wm-print svg text {
     fill: #000;
     font-size: 9px;
   }
 
-  .wp-legend {
+  .wm-legend {
     display: flex;
     flex-wrap: wrap;
     gap: 4px 14px;
@@ -151,47 +151,47 @@
     list-style: none;
   }
 
-  .wp-legend li {
+  .wm-legend li {
     display: flex;
     align-items: center;
     gap: 4px;
   }
 
-  .wp-bars {
+  .wm-bars {
     margin: 2px 0 4px;
     padding: 0;
     list-style: none;
   }
 
-  .wp-bars li {
+  .wm-bars li {
     display: grid;
     grid-template-columns: 1.4in 1fr 0.45in;
     align-items: center;
     gap: 8px;
   }
 
-  .wp-track {
+  .wm-track {
     display: block;
   }
 
-  .wp-bar {
+  .wm-bar {
     display: block;
     height: 8px;
     background: #333;
   }
 
-  .wp-lead {
+  .wm-lead {
     border: 2px solid #000;
     padding: 8px 10px;
   }
 
-  .wp-lead ul {
+  .wm-lead ul {
     margin: 2px 0;
     padding-left: 16px;
     list-style: disc;
   }
 
-  .wp-print footer {
+  .wm-print footer {
     display: flex;
     justify-content: space-between;
     margin-top: auto;

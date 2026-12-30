@@ -55,8 +55,8 @@ const Chart: React.FC<{ well: Well; months: ProductionMonth[] }> = ({ well, mont
   const markers = well.timeline.filter((e) => e.type === "tool install" || e.type === "clamp install" || e.type === "pull");
 
   return (
-    <div className="wp-block">
-      <ul className="wp-legend">
+    <div className="wm-block">
+      <ul className="wm-legend">
         {SERIES.map((s) => (
           <li key={s.key}>
             <svg width="28" height="8"><line x1="0" x2="28" y1="4" y2="4" strokeWidth={2.5} stroke={s.color} strokeDasharray={s.dash} /></svg>
@@ -94,7 +94,7 @@ const Chart: React.FC<{ well: Well; months: ProductionMonth[] }> = ({ well, mont
         ))}
         {yearTicks(height - 6)}
       </svg>
-      <p className="wp-caption">Water cut (%)</p>
+      <p className="wm-caption">Water cut (%)</p>
       <svg width={WIDTH} height={cutHeight} role="img" aria-label="Water cut percent by month">
         {[cutMin, (cutMin + cutMax) / 2, cutMax].map((v) => (
           <g key={v}>
@@ -110,10 +110,10 @@ const Chart: React.FC<{ well: Well; months: ProductionMonth[] }> = ({ well, mont
 };
 
 const Page: React.FC<{ number: number; printed: string; children: React.ReactNode }> = ({ number, printed, children }) => (
-  <div className="wp-page">
+  <div className="wm-page">
     {children}
     <footer>
-      <span>Well Passport overview</span>
+      <span>Well Manager overview</span>
       <span>Printed {printed}</span>
       <span>Page {number} of 2</span>
       <strong>Sample data</strong>
@@ -144,7 +144,7 @@ const PrintOverview: React.FC<{ well: Well }> = ({ well }) => {
   ];
 
   return createPortal(
-    <div className="wp-print">
+    <div className="wm-print">
       <Page number={1} printed={printed}>
         <header>
           <h1>{well.name}</h1>
@@ -167,7 +167,7 @@ const PrintOverview: React.FC<{ well: Well }> = ({ well }) => {
           )}
         </header>
 
-        <div className="wp-figures wp-block">
+        <div className="wm-figures wm-block">
           {figures.map(([label, value, note]) => (
             <div key={label}>
               <span>{label}</span>
@@ -180,11 +180,11 @@ const PrintOverview: React.FC<{ well: Well }> = ({ well }) => {
         <h2>Production</h2>
         {well.production ? <Chart well={well} months={well.production} /> : <p>No production history for this well.</p>}
 
-        <section className="wp-block">
+        <section className="wm-block">
           <h2>Current runs</h2>
           <table>
             <thead>
-              <tr><th>Equipment</th><th>Installed</th><th>Status</th><th className="wp-num">Days</th></tr>
+              <tr><th>Equipment</th><th>Installed</th><th>Status</th><th className="wm-num">Days</th></tr>
             </thead>
             <tbody>
               {EQUIPMENT.map(({ key, title }) => {
@@ -194,7 +194,7 @@ const PrintOverview: React.FC<{ well: Well }> = ({ well }) => {
                     <td>{title}</td>
                     <td>{run ? formatDate(run.installed) : "—"}</td>
                     <td>{run ? (run.pulled ? `Pulled ${formatDate(run.pulled)}` : "Running") : "No record"}</td>
-                    <td className="wp-num">{run ? runDays(run) : "—"}</td>
+                    <td className="wm-num">{run ? runDays(run) : "—"}</td>
                   </tr>
                 );
               })}
@@ -204,7 +204,7 @@ const PrintOverview: React.FC<{ well: Well }> = ({ well }) => {
       </Page>
 
       <Page number={2} printed={printed}>
-        <section className="wp-block">
+        <section className="wm-block">
           <h2>{designInWell ? "Installed design" : "Latest design on record"}</h2>
           {design ? (
             <>
@@ -213,7 +213,7 @@ const PrintOverview: React.FC<{ well: Well }> = ({ well }) => {
                 <thead>
                   <tr>
                     <th>Part number</th><th>Description</th><th>Supplier</th><th>New or used</th>
-                    <th className="wp-num">Qty</th><th className="wp-num">Depth (ft)</th>
+                    <th className="wm-num">Qty</th><th className="wm-num">Depth (ft)</th>
                   </tr>
                 </thead>
                 <tbody>
@@ -223,8 +223,8 @@ const PrintOverview: React.FC<{ well: Well }> = ({ well }) => {
                       <td>{item.description}</td>
                       <td>{item.supplier}</td>
                       <td>{item.condition}</td>
-                      <td className="wp-num">{item.quantity}</td>
-                      <td className="wp-num">{`${item.topFt.toLocaleString("en-US")} – ${item.bottomFt.toLocaleString("en-US")}`}</td>
+                      <td className="wm-num">{item.quantity}</td>
+                      <td className="wm-num">{`${item.topFt.toLocaleString("en-US")} – ${item.bottomFt.toLocaleString("en-US")}`}</td>
                     </tr>
                   ))}
                 </tbody>
@@ -235,18 +235,18 @@ const PrintOverview: React.FC<{ well: Well }> = ({ well }) => {
           )}
         </section>
 
-        <section className="wp-block">
+        <section className="wm-block">
           <h2>Last teardown</h2>
           {teardown ? (
             <>
               <p>{formatDate(teardown.date)}. Primary failed component: <strong>{teardown.primaryFailure}</strong></p>
-              <p className="wp-caption">Solids composition</p>
-              <ul className="wp-bars">
+              <p className="wm-caption">Solids composition</p>
+              <ul className="wm-bars">
                 {teardown.solids.map((s) => (
                   <li key={s.material}>
                     <span>{s.material}</span>
-                    <span className="wp-track"><span className="wp-bar" style={{ width: `${s.percent}%` }} /></span>
-                    <span className="wp-num">{s.percent}%</span>
+                    <span className="wm-track"><span className="wm-bar" style={{ width: `${s.percent}%` }} /></span>
+                    <span className="wm-num">{s.percent}%</span>
                   </li>
                 ))}
               </ul>
@@ -257,24 +257,24 @@ const PrintOverview: React.FC<{ well: Well }> = ({ well }) => {
           )}
         </section>
 
-        <section className="wp-block">
+        <section className="wm-block">
           <h2>Sales history</h2>
           {sales.length ? (
             <table>
               <thead>
-                <tr><th>Date</th><th>Order number</th><th className="wp-num">Total</th></tr>
+                <tr><th>Date</th><th>Order number</th><th className="wm-num">Total</th></tr>
               </thead>
               <tbody>
                 {sales.map(({ design: d, total }) => (
                   <tr key={d.order.number}>
                     <td>{formatDate(d.order.date)}</td>
                     <td>{d.order.number}</td>
-                    <td className="wp-num">{formatMoney(total)}</td>
+                    <td className="wm-num">{formatMoney(total)}</td>
                   </tr>
                 ))}
                 <tr>
                   <td colSpan={2}><strong>Lifetime total</strong></td>
-                  <td className="wp-num"><strong>{formatMoney(lifetime)}</strong></td>
+                  <td className="wm-num"><strong>{formatMoney(lifetime)}</strong></td>
                 </tr>
               </tbody>
             </table>
@@ -284,7 +284,7 @@ const PrintOverview: React.FC<{ well: Well }> = ({ well }) => {
         </section>
 
         {lead && (
-          <section className="wp-block wp-lead">
+          <section className="wm-block wm-lead">
             <h2>Cross-division lead: no active chemical program</h2>
             <ul>
               <li>Teardown on {formatDate(lead.teardownDate)}: {lead.scalePercent}% of recovered solids were iron sulfide.</li>

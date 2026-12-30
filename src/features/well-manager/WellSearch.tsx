@@ -64,10 +64,10 @@ const WellSearch: React.FC = () => {
               <TableRow
                 key={w.id}
                 className="cursor-pointer hover:bg-surface-muted"
-                onClick={() => navigate(`/demo/wells/${w.id}`)}
+                onClick={() => navigate(`/well-manager/wells/${w.id}`)}
               >
                 <TableCell>
-                  <Link to={`/demo/wells/${w.id}`} className="font-semibold text-link underline">{w.name}</Link>
+                  <Link to={`/well-manager/wells/${w.id}`} className="font-semibold text-link underline">{w.name}</Link>
                 </TableCell>
                 <TableCell>{w.client}</TableCell>
                 <TableCell>{w.liftType}</TableCell>

@@ -193,7 +193,7 @@ export const SalesHistory: React.FC<{ well: Well }> = ({ well }) => {
                                 {lines.map((line) => (
                                   <tr key={line.partNumber}>
                                     <td className="py-1">{line.partNumber}</td>
-                                    <td><Link to={`/demo/products/${line.productId}`} className="text-link underline">{line.description}</Link></td>
+                                    <td><Link to={`/well-manager/products/${line.productId}`} className="text-link underline">{line.description}</Link></td>
                                     <td className="text-right tabular-nums">{line.quantity}</td>
                                     <td className="text-right tabular-nums">{formatMoney(line.unitPrice)}</td>
                                     <td className="text-right tabular-nums">{formatMoney(line.total)}</td>

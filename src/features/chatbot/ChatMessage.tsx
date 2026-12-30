@@ -173,6 +173,16 @@ const ChatMessage: React.FC<ChatMessageProps> = ({
                   <Badge variant="neutral">{DRAFT_LINE}</Badge>
                 </div>
               )}
+              {isBot && message.pageSources && message.pageSources.length > 0 && (
+                <div className="mt-3 flex flex-wrap items-center gap-1 border-t border-border pt-2">
+                  <span className="text-xs font-semibold text-text-muted">Sources</span>
+                  {message.pageSources.map((source) => (
+                    <Button key={source.label} variant="outline" size="sm" onClick={source.onSelect}>
+                      {source.label}
+                    </Button>
+                  ))}
+                </div>
+              )}
               {citations.length > 0 && (
                 <div className="mt-3 border-t border-border pt-2">
                   <p className="text-xs font-semibold text-text-muted">Sources</p>

@@ -1,4 +1,4 @@
-import React, { useEffect } from "react";
+import React, { lazy, Suspense, useEffect } from "react";
 import {
   BrowserRouter,
   Routes,
@@ -26,6 +26,10 @@ import FileBankManager from "./pages/Admin/FileBankManager";
 import ApplicationDetails from "./pages/ApplicationDetails";
 import NotFound from "./pages/NotFound";
 import WorkflowBrainPage from "./pages/WorkflowBrainPage";
+
+// Well Manager (sample data for now): only built in with VITE_ENABLE_WELL_MANAGER=true.
+// The dynamic import keeps its code and data out of builds made with the flag off.
+const WellManager = import.meta.env.VITE_ENABLE_WELL_MANAGER === "true" ? lazy(() => import("./features/well-manager")) : null;
 
 const queryClient = new QueryClient({
   defaultOptions: {
@@ -113,6 +117,16 @@ const App: React.FC = () => {
               <Route index element={<Navigate to="/dashboard" replace />} />
               <Route path="dashboard" element={<Dashboard />} />
               <Route path="workflow-brain" element={<WorkflowBrainPage />} />
+              {WellManager && (
+                <Route
+                  path="well-manager/*"
+                  element={
+                    <Suspense fallback={<Spinner size="lg" label="Loading Well Manager" />}>
+                      <WellManager />
+                    </Suspense>
+                  }
+                />
+              )}
               <Route
                 path="file-bank"
                 element={

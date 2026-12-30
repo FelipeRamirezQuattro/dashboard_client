@@ -4,6 +4,8 @@ import TopBar from "./TopBar";
 import Sidebar from "./Sidebar";
 import { cn } from "@odessa-separator/ui";
 import ChatbotWidget from "../../features/chatbot/ChatbotWidget";
+import { ChatbotContext } from "../../features/chatbot/ChatbotContext";
+import type { PageAssistant } from "../../types/chatbot.types";
 
 const STORAGE_KEY = "osi_sidebar_collapsed";
 
@@ -12,6 +14,7 @@ const Layout: React.FC = () => {
     return localStorage.getItem(STORAGE_KEY) === "true";
   });
   const [chatOpen, setChatOpen] = useState(false);
+  const [pageAssistant, setPageAssistant] = useState<PageAssistant | null>(null);
   const [desktopViewport, setDesktopViewport] = useState(() => {
     return typeof window !== "undefined" ? window.innerWidth >= 1024 : true;
   });
@@ -56,6 +59,14 @@ const Layout: React.FC = () => {
   };
 
   return (
+    <ChatbotContext.Provider
+      value={{
+        openChat: () => handleChatOpenChange(true),
+        closeChat: () => handleChatOpenChange(false),
+        pageAssistant,
+        setPageAssistant,
+      }}
+    >
     <div className="min-h-screen bg-bg text-text">
       {/* Sidebar always visible on desktop */}
       <Sidebar collapsed={collapsed} onToggle={handleToggle} />
@@ -76,6 +87,7 @@ const Layout: React.FC = () => {
 
       <ChatbotWidget isOpen={chatOpen} onOpenChange={handleChatOpenChange} />
     </div>
+    </ChatbotContext.Provider>
   );
 };
 

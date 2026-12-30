@@ -5,6 +5,8 @@ interface ImportMetaEnv {
   readonly VITE_API_TIMEOUT: string;
   readonly VITE_API_PROXY_TARGET: string;
   readonly VITE_APP_ENV: "development" | "production";
+  /** "true" adds the Well Manager module (sample data) to the Dashboard. */
+  readonly VITE_ENABLE_WELL_MANAGER?: string;
 }
 
 interface ImportMeta {

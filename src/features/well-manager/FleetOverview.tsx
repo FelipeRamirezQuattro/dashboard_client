@@ -93,7 +93,7 @@ const FleetOverview: React.FC = () => {
               <TableBody>
                 {topProducts(5).map(({ product, units }) => (
                   <TableRow key={product.id}>
-                    <TableCell><Link to={`/demo/products/${product.id}`} className="text-link underline">{product.name}</Link></TableCell>
+                    <TableCell><Link to={`/well-manager/products/${product.id}`} className="text-link underline">{product.name}</Link></TableCell>
                     <TableCell>{product.partNumber}</TableCell>
                     <TableCell className="text-right tabular-nums">{units}</TableCell>
                   </TableRow>

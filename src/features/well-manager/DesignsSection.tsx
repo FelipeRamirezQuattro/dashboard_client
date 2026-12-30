@@ -48,7 +48,7 @@ const Wellbore: React.FC<{ design: Design }> = ({ design }) => {
           return (
             <g key={item.partNumber} transform={`translate(12, ${4 + i * (block + gap)})`}>
               {item.productId ? (
-                <Link to={`/demo/products/${item.productId}`} aria-label={`${item.description}, ${item.partNumber}, OSI product`}>
+                <Link to={`/well-manager/products/${item.productId}`} aria-label={`${item.description}, ${item.partNumber}, OSI product`}>
                   {content}
                 </Link>
               ) : (
@@ -90,7 +90,7 @@ const ProductMatrix: React.FC<{ designs: Design[] }> = ({ designs }) => {
             return (
               <TableRow key={id}>
                 <TableCell>
-                  <Link to={`/demo/products/${id}`} className="text-link underline">{product.name}</Link>
+                  <Link to={`/well-manager/products/${id}`} className="text-link underline">{product.name}</Link>
                   <span className="ml-2 text-sm text-text-muted">{product.partNumber}</span>
                 </TableCell>
                 {designs.map((d) => (
@@ -160,7 +160,7 @@ const DesignsSection: React.FC<{ well: Well }> = ({ well }) => {
                         <TableCell className="whitespace-nowrap">{item.partNumber}</TableCell>
                         <TableCell>
                           {item.productId ? (
-                            <Link to={`/demo/products/${item.productId}`} className="text-link underline">{item.description}</Link>
+                            <Link to={`/well-manager/products/${item.productId}`} className="text-link underline">{item.description}</Link>
                           ) : (
                             item.description
                           )}

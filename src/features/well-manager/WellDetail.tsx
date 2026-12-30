@@ -1,4 +1,4 @@
-import React, { useEffect, useState } from "react";
+import React, { useEffect, useMemo, useRef } from "react";
 import { Link, useParams } from "react-router-dom";
 import {
   Badge,
@@ -50,9 +50,10 @@ import ProductionChart from "./ProductionChart";
 import WellMap from "./WellMap";
 import DesignsSection from "./DesignsSection";
 import { FullCircle, SalesHistory } from "./SalesSections";
-import AskPanel from "./AskPanel";
+import { useChatbotContext, usePageAssistant } from "../chatbot/ChatbotContext";
+import { scrollToSection } from "./scrollToSection";
 import PrintOverview from "./PrintOverview";
-import type { SectionId } from "./assistant";
+import { wellAssistant, type SectionId } from "./assistant";
 
 const EVENT_ICONS: Record<EventType, LucideIcon> = {
   "design proposal": DraftingCompass,
@@ -96,7 +97,7 @@ const OpenInApp: React.FC<{ source: SourceApp | BusinessSystem }> = ({ source })
 };
 
 const IdentityHeader: React.FC<{ well: Well; onAsk: () => void }> = ({ well, onAsk }) => (
-  <header className="grid grid-cols-[minmax(0,1fr)] gap-4 lg:grid-cols-[minmax(0,1fr)_16rem]">
+  <header className="grid grid-cols-[minmax(0,1fr)] gap-4 lg:grid-cols-[minmax(0,1fr)_17.5rem]">
     <div className="flex min-w-0 flex-col gap-3">
     <div className="flex flex-wrap items-center gap-3">
       <h1 className="text-3xl font-semibold">{well.name}</h1>
@@ -350,10 +351,26 @@ const CrossDivisionLead: React.FC<{ well: Well }> = ({ well }) => {
   );
 };
 
-const WellPassport: React.FC = () => {
+const WellDetail: React.FC = () => {
   const { id } = useParams();
   const well = wells.find((w) => w.id === id);
-  const [asking, setAsking] = useState(false);
+  const { openChat, closeChat } = useChatbotContext();
+  // Layout makes a new closeChat on every render; a ref keeps the assistant stable.
+  const closeChatRef = useRef(closeChat);
+  closeChatRef.current = closeChat;
+  // The Dashboard chatbot answers this well's questions from its records; the rest go to the normal assistant.
+  const assistant = useMemo(
+    () =>
+      well
+        ? wellAssistant(well, (section) => {
+            // On a phone the chat covers the page, so close it to show the section.
+            if (window.innerWidth < 640) closeChatRef.current();
+            scrollToSection(section);
+          })
+        : null,
+    [well],
+  );
+  usePageAssistant(assistant);
 
   useEffect(() => {
     window.scrollTo(0, 0);
@@ -362,15 +379,15 @@ const WellPassport: React.FC = () => {
   if (!well) {
     return (
       <EmptyState title="Well not found" description="This well is not in the sample data.">
-        <Link to="/demo" className="text-link underline">Back to well search</Link>
+        <Link to="/well-manager" className="text-link underline">Back to well search</Link>
       </EmptyState>
     );
   }
 
   return (
     <div className="flex flex-col gap-6">
-      <Link to="/demo" className="self-start text-sm text-link underline">Back to well search</Link>
-      <IdentityHeader well={well} onAsk={() => setAsking(true)} />
+      <Link to="/well-manager" className="self-start text-sm text-link underline">Back to well search</Link>
+      <IdentityHeader well={well} onAsk={openChat} />
       <FullCircle well={well} />
       <Section title="Production">
         {well.production ? (
@@ -388,17 +405,8 @@ const WellPassport: React.FC = () => {
       <Anchor id="well-designs"><DesignsSection key={`designs-${well.id}`} well={well} /></Anchor>
       <Anchor id="well-sales"><SalesHistory key={`sales-${well.id}`} well={well} /></Anchor>
       <PrintOverview well={well} />
-      <AskPanel
-        key={well.id}
-        well={well}
-        open={asking}
-        onClose={() => {
-          setAsking(false);
-          document.getElementById("ask-button")?.focus({ preventScroll: true });
-        }}
-      />
     </div>
   );
 };
 
-export default WellPassport;
+export default WellDetail;

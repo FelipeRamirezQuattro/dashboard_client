@@ -38,6 +38,7 @@ import { chatbotService } from "../../services/chatbot.service";
 import { workflowBrainService } from "../../services/workflowBrain.service";
 import { getApps } from "../../services/apps.service";
 import { useAuthContext } from "../../context/AuthContext";
+import { useChatbotContext } from "./ChatbotContext";
 import useTextToSpeech from "../../hooks/useTextToSpeech";
 
 const WELCOME_MESSAGE: ChatMessageType = {
@@ -49,6 +50,9 @@ const WELCOME_MESSAGE: ChatMessageType = {
 };
 
 const SESSION_STORAGE_KEY = "osi-chatbot-session-id";
+
+const PAGE_READING_MS = 1000;
+const LINE_REVEAL_MS = 350;
 
 const createSessionId = () =>
   typeof crypto !== "undefined" && "randomUUID" in crypto
@@ -98,6 +102,11 @@ const ChatbotWindow: React.FC<ChatbotWindowProps> = ({ onClose }) => {
   const [shownBrainSave, setShownBrainSave] =
     useState<PendingBrainSave | null>(null);
   const { user } = useAuthContext();
+  const { pageAssistant } = useChatbotContext();
+  // A page's scripted answer: "reading" first, then one line at a time.
+  const [pageReading, setPageReading] = useState(false);
+  const [pageRevealing, setPageRevealing] = useState(false);
+  const pageTimersRef = useRef<number[]>([]);
   const messagesEndRef = useRef<HTMLDivElement>(null);
   const latestBotMessageRef = useRef<string | null>(null);
   const sessionIdRef = useRef<string>(
@@ -158,6 +167,13 @@ const ChatbotWindow: React.FC<ChatbotWindowProps> = ({ onClose }) => {
 
     return { type: "auto" };
   };
+
+  useEffect(
+    () => () => {
+      pageTimersRef.current.forEach((timer) => window.clearTimeout(timer));
+    },
+    [],
+  );
 
   // Auto-scroll to bottom when new messages arrive
   useEffect(() => {
@@ -248,7 +264,43 @@ const ChatbotWindow: React.FC<ChatbotWindowProps> = ({ onClose }) => {
     },
   });
 
-  const handleSendMessage = (message: string, isVoice?: boolean) => {
+  /** Answers from the open page's own records, without calling the assistant. */
+  const answerFromPage = (question: string): boolean => {
+    const reply = pageAssistant?.answer(question);
+    if (!reply) return false;
+
+    const id = `page-${Date.now()}`;
+    const later = (fn: () => void, ms: number) => {
+      pageTimersRef.current.push(window.setTimeout(fn, ms));
+    };
+    const show = (count: number) =>
+      setMessages((prev) =>
+        prev.map((m) => (m.id === id ? { ...m, message: reply.lines.slice(0, count).join("\n") } : m)),
+      );
+
+    setPageReading(true);
+    setPageRevealing(true);
+    later(() => {
+      setPageReading(false);
+      setMessages((prev) => [
+        ...prev,
+        { id, message: reply.lines[0] ?? "", sender: "bot", timestamp: new Date() },
+      ]);
+      const next = (count: number) => {
+        if (count > reply.lines.length) {
+          setMessages((prev) => prev.map((m) => (m.id === id ? { ...m, pageSources: reply.sources } : m)));
+          setPageRevealing(false);
+          return;
+        }
+        show(count);
+        later(() => next(count + 1), LINE_REVEAL_MS);
+      };
+      later(() => next(2), LINE_REVEAL_MS);
+    }, PAGE_READING_MS);
+    return true;
+  };
+
+  const handleSendMessage = (message: string, isVoice?: boolean, viaSuggestion?: boolean) => {
     // Stop any ongoing speech when user sends a new message
     if (isSpeaking) {
       stop();
@@ -264,6 +316,10 @@ const ChatbotWindow: React.FC<ChatbotWindowProps> = ({ onClose }) => {
       isSpoken: isVoice,
     };
     setMessages((prev) => [...prev, userMessage]);
+
+    // The page's scripted answers are part of Auto routing; picking a source (Brain, App,
+    // Files) still goes to that source. Its own suggestions always use the page.
+    if ((viaSuggestion || assistantMode === "auto") && answerFromPage(message)) return;
 
     // Keep recent history to provide context similar to modern chatbots.
     const recentHistory: ChatContextTurn[] = messages
@@ -307,6 +363,7 @@ const ChatbotWindow: React.FC<ChatbotWindowProps> = ({ onClose }) => {
       context: {
         history: contextHistory,
         target,
+        ...(pageAssistant?.context ? { page: pageAssistant.context } : {}),
       },
     });
   };
@@ -547,7 +604,7 @@ const ChatbotWindow: React.FC<ChatbotWindowProps> = ({ onClose }) => {
         )}
 
         {/* Typing Indicator */}
-        {isTyping && (
+        {(isTyping || pageReading) && (
           <div className="mb-4 flex justify-start">
             <div className="flex max-w-[80%] gap-2 sm:max-w-[85%]">
               <span
@@ -558,6 +615,9 @@ const ChatbotWindow: React.FC<ChatbotWindowProps> = ({ onClose }) => {
               </span>
               <div className="flex items-center border border-border bg-surface px-4 py-2.5">
                 <Spinner size="sm" label="OSI Assistant is typing" />
+                {pageReading && pageAssistant && (
+                  <span className="ml-2 text-xs text-text-muted">{pageAssistant.readingLabel}</span>
+                )}
               </div>
             </div>
           </div>
@@ -566,10 +626,33 @@ const ChatbotWindow: React.FC<ChatbotWindowProps> = ({ onClose }) => {
         <div ref={messagesEndRef} />
       </div>
 
+      {/* Page skills: suggested questions the open page can answer from its own records */}
+      {pageAssistant && (
+        <div className="shrink-0 border-t border-border bg-surface px-4 py-3 sm:px-6">
+          <p className="text-xs text-text-muted">
+            <span className="font-semibold text-text">{pageAssistant.title}</span>
+            {pageAssistant.note ? `. ${pageAssistant.note}` : ""}
+          </p>
+          <div role="group" aria-label="Suggested questions" className="mt-2 flex flex-wrap gap-2">
+            {pageAssistant.suggestions.map((question) => (
+              <Button
+                key={question}
+                variant="outline"
+                size="sm"
+                disabled={isTyping || pageRevealing || sendMessageMutation.isPending}
+                onClick={() => handleSendMessage(question, undefined, true)}
+              >
+                {question}
+              </Button>
+            ))}
+          </div>
+        </div>
+      )}
+
       {/* Input */}
       <ChatInput
         onSendMessage={handleSendMessage}
-        disabled={isTyping || sendMessageMutation.isPending}
+        disabled={isTyping || pageRevealing || sendMessageMutation.isPending}
       />
 
       {/* Save-to-memory confirmation (modal, on top of the chat panel) */}

@@ -3,6 +3,7 @@
  * figure comes from fixture.ts through derive.ts, so answers match the page.
  */
 import type { BusinessSystem, Run, SourceApp, Well } from "./fixture";
+import type { PageAssistant } from "../../types/chatbot.types";
 import { chemicalLead, formatDate, formatMoney, medianRunLife, percentRunningAt, runDays, runsOf, salesOf, toTime } from "./derive";
 
 export type SectionId = "well-runs" | "well-run-life" | "well-chemistry" | "well-teardown" | "well-designs" | "well-sales";
@@ -26,11 +27,6 @@ interface Entry {
   match: RegExp;
   answer: (well: Well) => Answer;
 }
-
-export const FALLBACK: Answer = {
-  lines: ["This demo answers a fixed set of questions. Try one of the suggestions."],
-  sources: [],
-};
 
 const lowerFirst = (text: string) => text.charAt(0).toLowerCase() + text.slice(1);
 const liftRuns = (well: Well) => [...runsOf(well, "rod pump"), ...runsOf(well, "ESP clamp")];
@@ -182,8 +178,24 @@ export const ENTRIES: Entry[] = [
   },
 ];
 
-/** Answers only when exactly one entry matches; anything else gets the fixed reply. */
-export const answerFor = (question: string, well: Well): Answer => {
-  const matches = ENTRIES.filter((e) => e.match.test(question));
-  return matches.length === 1 ? matches[0].answer(well) : FALLBACK;
-};
+/**
+ * The well page's skills inside the OSI Assistant. Answers only when exactly one entry
+ * matches; any other question returns null and goes to the normal assistant.
+ */
+export const wellAssistant = (well: Well, onSection: (id: SectionId) => void): PageAssistant => ({
+  id: `well-${well.id}`,
+  title: well.name,
+  note: "Scripted answers from sample data.",
+  readingLabel: "Reading the well's records",
+  suggestions: ENTRIES.map((e) => e.question),
+  context: { page: "well-manager", wellId: well.id, wellName: well.name },
+  answer: (question) => {
+    const matches = ENTRIES.filter((e) => e.match.test(question));
+    if (matches.length !== 1) return null;
+    const { lines, sources, note } = matches[0].answer(well);
+    return {
+      lines: note ? [...lines, `**${note}**`] : lines,
+      sources: sources.map((s) => ({ label: `${s.app} ${s.record}`, onSelect: () => onSection(s.section) })),
+    };
+  },
+});
