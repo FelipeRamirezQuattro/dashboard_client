@@ -10,7 +10,7 @@
     "lint": "eslint . --ext ts,tsx"
   },
   "dependencies": {
-    "@odessa-separator/ui": "^0.1.0",
+    "@odessa-separator/ui": "^0.5.1",
     "@tanstack/react-query": "^5.14.2",
     "axios": "^1.6.2",
     "lucide-react": "^0.575.0",
