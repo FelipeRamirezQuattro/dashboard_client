@@ -25,15 +25,17 @@ import {
   FlaskConical,
   Link2,
   MessageSquare,
+  Printer,
   Microscope,
   Receipt,
   Wrench,
   type LucideIcon,
 } from "lucide-react";
-import { wells, type EquipmentClass, type BusinessSystem, type EventType, type SourceApp, type Well } from "./fixture";
+import { wells, type BusinessSystem, type EventType, type SourceApp, type Well } from "./fixture";
 import {
   appLink,
   chemicalLead,
+  EQUIPMENT,
   formatDate,
   medianRunLife,
   percentRunningAt,
@@ -49,6 +51,7 @@ import WellMap from "./WellMap";
 import DesignsSection from "./DesignsSection";
 import { FullCircle, SalesHistory } from "./SalesSections";
 import AskPanel from "./AskPanel";
+import PrintOverview from "./PrintOverview";
 import type { SectionId } from "./assistant";
 
 const EVENT_ICONS: Record<EventType, LucideIcon> = {
@@ -62,13 +65,6 @@ const EVENT_ICONS: Record<EventType, LucideIcon> = {
   "repair cost": Receipt,
   "sales order": ShoppingCart,
 };
-
-const EQUIPMENT: { key: EquipmentClass; title: string }[] = [
-  { key: "downhole tool", title: "Downhole tool" },
-  { key: "chemical treatment", title: "Chemical treatment" },
-  { key: "rod pump", title: "Rod pump" },
-  { key: "ESP clamp", title: "ESP clamp" },
-];
 
 const CONDITION_VARIANT = { Good: "success", Worn: "warning", Failed: "danger" } as const;
 
@@ -107,6 +103,10 @@ const IdentityHeader: React.FC<{ well: Well; onAsk: () => void }> = ({ well, onA
       <Button id="ask-button" onClick={onAsk}>
         <MessageSquare className="size-4" aria-hidden="true" />
         Ask this well
+      </Button>
+      <Button variant="outline" onClick={() => window.print()}>
+        <Printer className="size-4" aria-hidden="true" />
+        Print overview
       </Button>
     </div>
     <dl className="grid grid-cols-2 gap-3 sm:grid-cols-3">
@@ -387,6 +387,7 @@ const WellPassport: React.FC = () => {
       <CrossDivisionLead well={well} />
       <Anchor id="well-designs"><DesignsSection key={`designs-${well.id}`} well={well} /></Anchor>
       <Anchor id="well-sales"><SalesHistory key={`sales-${well.id}`} well={well} /></Anchor>
+      <PrintOverview well={well} />
       <AskPanel
         key={well.id}
         well={well}

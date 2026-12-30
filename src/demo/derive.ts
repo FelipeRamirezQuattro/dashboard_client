@@ -234,3 +234,11 @@ export const topProducts = (count: number) =>
     .filter((p) => p.units > 0)
     .sort((a, b) => b.units - a.units || a.product.partNumber.localeCompare(b.product.partNumber))
     .slice(0, count);
+
+/** Equipment classes in the order the run cards and the printed overview list them. */
+export const EQUIPMENT: { key: EquipmentClass; title: string }[] = [
+  { key: "downhole tool", title: "Downhole tool" },
+  { key: "chemical treatment", title: "Chemical treatment" },
+  { key: "rod pump", title: "Rod pump" },
+  { key: "ESP clamp", title: "ESP clamp" },
+];
